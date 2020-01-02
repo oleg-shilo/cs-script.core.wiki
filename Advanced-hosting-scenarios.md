@@ -21,5 +21,5 @@ _Impact_: The problem seems to be very superficial at the first side. After all 
 All these awkward decisions made an impression that Roslyn team deliberately wanted to prevent users from using scripting for anything even remotely complicated and limit scripting to primitive routines like `var x = 1 + 2;`. Basically the team has failed to recognise the potential of their own product (e.g. implementing plugin-based architecture) and only saw the potential of scripting for REPL-like applications.
 
 ## The solution
-
+-- to be written yet --
 
