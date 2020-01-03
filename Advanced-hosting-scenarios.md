@@ -21,5 +21,76 @@ _Impact_: The problem seems to be very superficial at the first side. After all 
 All these awkward decisions made an impression that Roslyn team deliberately wanted to prevent users from using scripting for anything even remotely complicated and limit scripting to primitive routines like `var x = 1 + 2;`. Basically the team has failed to recognise the potential of their own product (e.g. implementing plugin-based architecture) and only saw the potential of scripting for REPL-like applications.
 
 ## The solution
--- to be written yet --
 
+CS-Script provides a workaround for all this limitations. In fact in many cases it became possible because the required (for a workaround) functionality was already implemented in Roslyn but simply not exposed to the user in the dev-friendly way. 
+
+Thus in order to have file-full script assembly CS-Script prevents Roslyn from loading any assemblies it produces  and instead it serialized them to the file and then loads from the file. Though in contrast with Roslyn Cs-Script does not force user to use one or another way of script compilation and you can use the default file-less assembly compilation (consistent with Roslyn) or you can switch to file-full compilation (available only with CS-Script):
+```C#
+// file-less script assembly
+Assembly script = CSScript.RoslynEvaluator.CompileCode(code_text);
+
+// file-full script assembly
+var info = new CompileInfo { AssemblyFile = "<your desired location>" };
+Assembly script = CSScript.RoslynEvaluator.CompileCode(code_text, info);
+```
+
+Problem with illegal characters in the root class name is handled in a very similar manner:
+```C#
+var info = new CompileInfo { RootClass = "<your desired class name>" };
+Assembly script = CSScript.RoslynEvaluator.CompileCode(code_text, info);
+```
+
+The problem with namespaces not being supported cannot be fully solved (true Roslyn limitation) but it's impact can be addressed by the latest features of C#: `using static <class name>`.
+
+Thus the solution for referencing types of one script from another one cande bone like this:
+```C#
+var info = new CompileInfo { RootClass = "printer_script" };
+
+var printer_asm =.CSScript.Evaluator
+                          .CompileCode(@"using System;
+                                         public class Printer
+                                         {
+                                             public void Print() => Console.Write(""Printing..."");
+                                         }", info);
+
+dynamic script =.CSScript.Evaluator
+                         .ReferenceAssembly(printer_asm)
+                         .LoadMethod($"using static printer_script;
+                                       void Test()
+                                       {
+                                           new Printer().Print();
+                                       }");
+script.Test();
+
+```
+
+## Limitations
+
+While CS-Script made it possible to use script assemblies almost the same way as normal assemblies it addresses but does not eliminate Roslyn problems (e.f. namespaces are still not supported). 
+
+Another point is that often referencing scripts in other scripts represents an anti-pattern as from decoupling point of view it is easier to share the common type definitions/interfaces (typically part of the host) and then inject the actual implementations. This way the solution is arguably is more elegant and maintainable:
+
+```C#
+public interface IPrinter
+{
+    void Print();
+}
+
+IPrinter printer = css.CSScript.Evaluator
+                               .ReferenceAssemblyOf<IPrinter>()
+                               .LoadCode<IPrinter>(@"using System;
+                                                     public class Printer : IPrinter
+                                                     {
+                                                        public void Print()
+                                                            => Console.Write(""Printing..."");
+                                                     }");
+
+dynamic script = css.CSScript.Evaluator
+                             .ReferenceAssemblyOf<IPrinter>()
+                             .LoadMethod(@"void Test(IPrinter printer)
+                                           {
+                                               printer.Print();
+                                           }");
+script.Test(printer);
+```
+ 
