@@ -54,3 +54,17 @@ var log = CSScript.RoslynEvaluator
 
 log("Test message");
 ```
+
+```C#
+string code = @"using System;                            
+                public class Script : ICalc
+                {
+                    public int Sum(int a, int b)
+                    {
+                        return a + b;
+                    }
+                }";
+
+var script = CSScript.Evaluator.LoadCode<ICalc>(code);
+int result = script.Sum(13, 2);
+```
