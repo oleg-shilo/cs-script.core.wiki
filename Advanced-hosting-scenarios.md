@@ -46,14 +46,14 @@ Thus the solution for referencing types of one script from another one cande bon
 ```C#
 var info = new CompileInfo { RootClass = "printer_script" };
 
-var printer_asm =.CSScript.Evaluator
+var printer_asm = CSScript.Evaluator
                           .CompileCode(@"using System;
                                          public class Printer
                                          {
                                              public void Print() => Console.Write(""Printing..."");
                                          }", info);
 
-dynamic script =.CSScript.Evaluator
+dynamic script = CSScript.Evaluator
                          .ReferenceAssembly(printer_asm)
                          .LoadMethod($"using static printer_script;
                                        void Test()
@@ -76,21 +76,21 @@ public interface IPrinter
     void Print();
 }
 
-IPrinter printer = css.CSScript.Evaluator
-                               .ReferenceAssemblyOf<IPrinter>()
-                               .LoadCode<IPrinter>(@"using System;
-                                                     public class Printer : IPrinter
-                                                     {
-                                                        public void Print()
-                                                            => Console.Write(""Printing..."");
-                                                     }");
+IPrinter printer = CSScript.Evaluator
+                           .ReferenceAssemblyOf<IPrinter>()
+                           .LoadCode<IPrinter>(@"using System;
+                                                 public class Printer : IPrinter
+                                                 {
+                                                    public void Print()
+                                                        => Console.Write(""Printing..."");
+                                                 }");
 
-dynamic script = css.CSScript.Evaluator
-                             .ReferenceAssemblyOf<IPrinter>()
-                             .LoadMethod(@"void Test(IPrinter printer)
-                                           {
-                                               printer.Print();
-                                           }");
+dynamic script = CSScript.Evaluator
+                         .ReferenceAssemblyOf<IPrinter>()
+                         .LoadMethod(@"void Test(IPrinter printer)
+                                       {
+                                           printer.Print();
+                                       }");
 script.Test(printer);
 ```
  
