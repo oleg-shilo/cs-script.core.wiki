@@ -1,4 +1,6 @@
-These are just a few code samples to illustrate the major use-cases:
+These are just a few code samples to illustrate the major use-cases.
+
+_The complete content of samples can be found here: https://github.com/oleg-shilo/cs-script.core/blob/master/src/CSScriptLib/src/CSScriptLib/samples.cs_
 
 ```C#
 public interface ICalc
