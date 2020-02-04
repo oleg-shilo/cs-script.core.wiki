@@ -3,4 +3,5 @@ Currently this repository exist mainly for source code, release and issue manage
 - [Advanced hosting scenarios](https://github.com/oleg-shilo/cs-script.core/wiki/Advanced-hosting-scenarios)
 - [CS-Script.Core on Linux](https://github.com/oleg-shilo/cs-script.core/wiki/CS-Script.Core-on-Linux)
 - [Hosting Samples](https://github.com/oleg-shilo/cs-script.core/wiki/Hosting-Samples)
+- [Class Library Help (CSScriptLib)](https://www.cs-script.net/cs-script.core/docs/help/index.html)
  
